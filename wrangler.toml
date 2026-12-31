@@ -1,0 +1,7 @@
+name = "yomei-checker"
+pages_build_output_dir = "."
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "SEG"
+id = "85c41d239f4b4c598e44030e5ce42bd3"

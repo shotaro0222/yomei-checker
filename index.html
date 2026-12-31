@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カザシテル｜指で描いたモノが動き出す「カキウゴク」＋余命・マウント・所有権判定</title>
+<meta name="description" content="指で描いた線から、毎回違うキャラが無限に生まれて動き出す「カキウゴク」。余命・マウント・所有権など6判定も。映像は送信されません。">
+<link rel="canonical" href="https://yomei-checker.pages.dev/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/og.png">
+<meta property="og:title" content="カザシテル｜描いたモノが動き出すカキウゴク">
+<meta property="og:description" content="指で描いた線が、車になって走り出す。カザシテルの新メインモード「カキウゴク」登場。余命・マウント・所有権の6判定も健在。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yomei-checker.pages.dev/">
+<meta property="og:image" content="https://yomei-checker.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="カザシテル｜描いたモノが動き出すカキウゴク">
+<meta name="twitter:description" content="指で描いた線が、車になって走り出す。">
+<meta name="twitter:image" content="https://yomei-checker.pages.dev/og.png">
+<link rel="stylesheet" href="/style.css?v=20261231a">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="7" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="currentColor"/><path d="M14 10l4-5h12l4 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></span><span>カザシテル<small>KAZASHITERU</small></span></a>
+  <nav><a href="#modes">モード</a><a href="/guide/">使い方</a><span class="pr-mini"><span class="pr">PR</span>広告含む</span></nav>
+</header>
+
+<main>
+<h1 class="sr-only">指で描いたモノが、動き出す。カザシテル「カキウゴク」と余命・マウント・所有権など6つの判定</h1>
+
+<section id="play" class="play" aria-label="判定ステージ">
+  <div class="mode-tabs" role="tablist" aria-label="判定モード">
+    <button class="mode active kaki-tab" data-mode="kakiugoku" role="tab" aria-selected="true"><b>カキウゴク</b><span>描いて動かす</span></button>
+    <button class="mode" data-mode="yomei" role="tab" aria-selected="false"><b>余命</b><span>チェッカー</span></button>
+    <button class="mode" data-mode="mount" role="tab" aria-selected="false"><b>マウント</b><span>AR</span></button>
+    <button class="mode" data-mode="owner" role="tab" aria-selected="false"><b>所有権</b><span>レジストリ</span></button>
+    <button class="mode" data-mode="fake" role="tab" aria-selected="false"><b>偽物認定</b><span>シールAR</span></button>
+    <button class="mode" data-mode="excuse" role="tab" aria-selected="false"><b>言い訳</b><span>コップAR</span></button>
+    <button class="mode" data-mode="life" role="tab" aria-selected="false"><b>生活感</b><span>フィルター</span></button>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <video id="cam" autoplay playsinline webkit-playsinline muted></video>
+      <img id="photo" alt="">
+      <div class="demo-scene" id="demoScene" aria-hidden="true">
+        <div class="demo-obj" id="demoObj"></div>
+        <p class="demo-note">デモ表示中<br><small>カメラを起動すると、あなたのモノに重なります</small></p>
+      </div>
+      <canvas id="drawCanvas" aria-label="描画キャンバス"></canvas>
+      <div class="creature" id="creature" aria-hidden="true"></div>
+      <div class="finger-ring" id="fingerRing" hidden></div>
+      <div class="scanline" id="scanline"></div>
+      <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="ar-label" id="arLabel">
+        <span class="ar-kicker" id="arKicker">カキウゴク</span>
+        <strong id="arMain">描いた線から、キャラ誕生！</strong>
+        <span class="ar-sub" id="arSub">指で描いて「誕生！」</span>
+        <span class="ar-pin" aria-hidden="true"></span>
+      </div>
+      <div class="stamp" id="stamp">鑑定済</div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+      
+      <div class="detect-hud" id="detectHud" role="status">✋ 手のひらをカメラに向けて指を伸ばしてね</div>
+      <div class="dist-hint" id="distHint" role="status" hidden></div>
+      <div class="stage-hud"><span id="hudMode">MAIN MODE / カキウゴク</span><span id="hudClock"></span></div>
+    </div>
+
+    <div class="dock" aria-label="操作バー">
+      <div class="cam-bar" id="camBar">
+        <button class="cam-main-btn" id="camBtn" type="button">📷 カメラで空間に描く</button>
+        <button class="cam-flip-btn" id="flipBtn" type="button" hidden>🔄 前面/背面切替</button>
+      </div>
+      <p class="palm-hint" id="palmHint"><svg class="palm-icon" viewBox="0 0 72 44" aria-hidden="true"><rect x="2" y="14" width="18" height="14" rx="3" fill="currentColor"/><circle cx="11" cy="21" r="4" fill="#fff"/><path d="M24 21h9m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 5v15" stroke="#f2b705" stroke-width="7" stroke-linecap="round"/><path d="M41 19c1-3 5-4 7-2 2-1 5 0 6 2 3-1 6 1 6 5v7c0 7-5 11-11 11S39 38 39 31v-7c0-2 1-4 2-5z" fill="#ffd9a8" stroke="currentColor" stroke-width="2.5"/></svg><span>手のひらをカメラへ。40〜60cmで指を伸ばすと描ける／しっかり曲げると止まる</span><span class="ring-legend"><i class="dot-y"></i>黄=待機 <i class="dot-r"></i>赤=描画中</span></p>
+      <div class="kaki-panel" id="kakiPanel">
+        <div class="palette" role="group" aria-label="色パレット">
+          <div class="swatches" id="kakiSwatches"></div>
+        </div>
+        <div class="tool-row">
+          <div class="width-pick" role="group" aria-label="線の太さ">
+            <button class="width-opt" type="button" data-w="3" aria-label="細い線" aria-pressed="false"><i style="--d:6px"></i></button>
+            <button class="width-opt sel" type="button" data-w="7" aria-label="ふつうの太さ" aria-pressed="true"><i style="--d:12px"></i></button>
+            <button class="width-opt" type="button" data-w="12" aria-label="太い線" aria-pressed="false"><i style="--d:20px"></i></button>
+          </div>
+          <input type="range" id="kakiWidth" min="3" max="14" value="7" hidden aria-hidden="true" tabindex="-1">
+          <button class="btn tool-btn" id="kakiUndoBtn" type="button" aria-label="ひとつ戻す" title="戻す"><span aria-hidden="true">↩</span></button>
+          <button class="btn tool-btn" id="kakiClearBtn" type="button" aria-label="全部消す" title="消す"><span aria-hidden="true">⌫</span></button>
+        </div>
+        <div class="tool-row kaki-extra">
+          <button class="btn ghost" id="kakiChangeBtn" type="button" hidden aria-label="別のキャラに変える" title="別のキャラに変える">🔀 別のキャラ</button>
+          <button class="btn ghost" id="kakiShareBtn" type="button" hidden aria-label="証拠写真でXへ" title="証拠写真でXへ">📸 Xへ</button>
+        </div>
+        <details class="settings-fold"><summary>⚙ 描画設定（範囲・指フォーカス）</summary>
+        <div class="tool-row gain-row" role="group" aria-label="描画範囲">
+          <span class="gain-label">描画範囲</span>
+          <button class="btn ghost gain-btn" type="button" data-gain="1" aria-pressed="false">ふつう</button>
+          <button class="btn ghost gain-btn sel" type="button" data-gain="1.25" aria-pressed="true">広い</button>
+          <button class="btn ghost gain-btn" type="button" data-gain="1.45" aria-pressed="false">もっと広い</button>
+        </div>
+        <div class="tool-row gain-row finger-row" role="group" aria-label="指フォーカス">
+          <span class="gain-label">指フォーカス</span>
+          <button class="btn ghost finger-btn sel" type="button" data-fingers="1" aria-pressed="true">1本</button>
+          <button class="btn ghost finger-btn" type="button" data-fingers="2" aria-pressed="false">2本</button>
+          <button class="btn ghost finger-btn" type="button" data-fingers="4" aria-pressed="false">4本</button>
+        </div>
+        </details>
+        <p class="kaki-verdict" id="kakiVerdict" hidden></p>
+      </div>
+
+      <div class="action-bar" aria-label="判定アクション">
+        <button class="btn primary main-action is-waiting" id="scanBtn" type="button">線を描いたら誕生！</button>
+        <div class="sub-actions">
+          <label class="btn file" aria-label="写真を選ぶ" title="写真">🖼<input type="file" id="fileInput" accept="image/*" hidden></label>
+          <button class="capture-btn" id="captureBtn" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Xに晒す</button>
+        </div>
+        <p class="hint" id="hint" hidden></p>
+      </div>
+    </div>
+
+    <div class="controls" id="tuneControls" hidden>
+      <details class="tune" id="tuneBox">
+        <summary>モノを手動で選ぶ・目盛りを調整する<span>通常はカメラ検出で自動切替</span></summary>
+      <div class="obj-head"><b>かざすモノ（カメラ検出で自動切替／手動選択も可）</b><span id="objCount"></span></div>
+      <input id="objSearch" type="search" placeholder="モノを検索（例：靴、プリン、充電）" aria-label="かざすモノを検索" autocomplete="off">
+      <div class="obj-row" id="objRow" aria-label="対象を選ぶ"></div>
+
+      <div class="sliders">
+        <label>使用頻度 <output id="oUse">ふつう</output><input type="range" id="rUse" min="0" max="4" value="2"></label>
+        <label>経年・くたびれ <output id="oAge">そこそこ</output><input type="range" id="rAge" min="0" max="4" value="2"></label>
+        <label>愛着 <output id="oLove">ある</output><input type="range" id="rLove" min="0" max="4" value="3"></label>
+      </div>
+      </details>
+      <div class="owner-row" id="ownerRow" hidden>
+        <label>所有者の名前<input id="ownerName" maxlength="16" placeholder="例：わたし" autocomplete="off"></label>
+        <button class="btn ghost" id="registerBtn" type="button">初回オーナー登録</button>
+      </div>
+
+
+    </div>
+  </div>
+
+  <article class="result" id="result" aria-live="polite" hidden><button type="button" class="card-close" id="resultClose" aria-label="閉じる" title="閉じる">×</button>
+    <div class="result-head"><span class="rank" id="rank">カキウゴク</span><h2 id="resultTitle">線を描いて「誕生！」</h2></div>
+    <p id="resultBody">描いた線そのものが体になり、名前・模様・動きまで毎回違うキャラが生まれます。</p>
+    <div class="meters">
+      <div><span>残量</span><div class="bar"><i id="mRemain"></i></div><b id="mRemainV">—</b></div>
+      <div><span>偉そう度</span><div class="bar"><i id="mMount"></i></div><b id="mMountV">—</b></div>
+      <div><span>愛着補正</span><div class="bar"><i id="mLove"></i></div><b id="mLoveV">—</b></div>
+    </div>
+    <div class="matrix" id="matrix"></div>
+    <div class="share-row">
+      <button class="btn x-post" id="postMomentBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>ラベル付き画像でXに投稿</button>
+      <a class="btn x" id="shareX" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=%E4%BD%99%E5%91%BD%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%E3%81%A7%E5%88%A4%E5%AE%9A%E3%81%97%E3%81%9F&url=https%3A%2F%2Fyomei-checker.pages.dev%2F">文章だけでXに投稿</a>
+      <button class="btn ghost" id="copyBtn" type="button">結果をコピー</button>
+      <button class="btn ghost" id="againBtn" type="button">もう一度判定</button>
+    </div>
+    <p class="toast" id="toast" role="status"></p>
+  </article>
+</section>
+
+<!-- super-b-2026-12-31: 棚内で無料体験・無料登録を先頭固定、購入比較は後段へ。rel=sponsored nofollow是正（発行コードのURL・文言・計測画像は無改変） -->
+<aside class="ad-shelf" data-ad-slot="result-below" data-ad-program="買い替え比較・Audible" aria-label="広告">
+  <div class="ad-head"><span class="pr">PR</span><h3>余命が尽きたら、買い替え比較棚</h3></div>
+  <p>勢いで買わずに比べる。価格・在庫は販売ページでご確認ください。</p>
+  <div class="ad-cards">
+    <div><h4>靴・日用品</h4><p>サイズと用途を固定し、「何日持つか」で比べる。</p></div>
+    <div><h4>家電・ガジェット</h4><p>型番・保証・返品条件を確認。</p></div>
+    <div><h4>収納・ラベル用品</h4><p>食べかけの結界には名前シールと保存容器。</p></div>
+  </div>
+  <div class="a8-wrap a8-text" rel="sponsored nofollow"><span class="a8-label">Audible（PR）</span><a href="https://px.a8.net/svt/ejp?a8mat=4BGLSA+8GQJPU+5G9O+5YZ75" rel="sponsored nofollow">無料体験はこちらから</a>
+<img border="0" width="1" height="1" src="https://www10.a8.net/0.gif?a8mat=4BGLSA+8GQJPU+5G9O+5YZ75" alt=""></div>
+  <div class="ad-code"><p class="ad-links"><a href="https://af.moshimo.com/af/c/click?a_id=6030480&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25B9%25E3%2583%258B%25E3%2583%25BC%25E3%2582%25AB%25E3%2583%25BC%2F" rel="sponsored nofollow" referrerpolicy="no-referrer-when-downgrade">楽天市場でスニーカーを比較する</a><img src="https://i.moshimo.com/af/i/impression?a_id=6030480&p_id=54&pc_id=54&pl_id=616" width="1" height="1" style="border:none;" alt=""><a href="https://af.moshimo.com/af/c/click?a_id=6030480&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E5%2585%2585%25E9%259B%25BB%25E3%2582%25B1%25E3%2583%25BC%25E3%2583%2596%25E3%2583%25AB%2520%25E6%2580%25A5%25E9%2580%259F%25E5%2585%2585%25E9%259B%25BB%2F" rel="sponsored nofollow" referrerpolicy="no-referrer-when-downgrade">楽天市場で充電ケーブルを比較する</a><img src="https://i.moshimo.com/af/i/impression?a_id=6030480&p_id=54&pc_id=54&pl_id=616" width="1" height="1" style="border:none;" alt=""><a href="https://af.moshimo.com/af/c/click?a_id=6030480&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E4%25BF%259D%25E5%25AD%2598%25E5%25AE%25B9%25E5%2599%25A8%2520%25E5%2590%258D%25E5%2589%258D%25E3%2582%25B7%25E3%2583%25BC%25E3%2583%25AB%2F" rel="sponsored nofollow" referrerpolicy="no-referrer-when-downgrade">楽天市場で保存容器・名前シールを探す</a><img src="https://i.moshimo.com/af/i/impression?a_id=6030480&p_id=54&pc_id=54&pl_id=616" width="1" height="1" style="border:none;" alt=""></p></div>
+</aside>
+
+<div class="shot-modal" id="shotModal" hidden role="dialog" aria-modal="true" aria-label="X投稿用画像のプレビュー">
+  <div class="shot-card"><button type="button" class="card-close" id="shotCloseX" aria-label="閉じる" title="閉じる">×</button>
+    <h2>晒す前に、証拠写真を確認。</h2>
+    <img id="shotImg" alt="ラベルが重なった判定の瞬間の画像">
+    <p id="shotText"></p>
+    <div class="shot-actions">
+      <button class="btn x-post" id="shotShareBtn" type="button">この画像でXに投稿</button>
+      <button class="btn ghost" id="shotSaveBtn" type="button">画像を保存</button>
+      <button class="btn ghost" id="shotCloseBtn" type="button">やめておく</button>
+    </div>
+    <p class="hint" id="shotHint">スマホでは共有シートが開くので、Xを選ぶと画像付きで投稿できます。PCでは画像を保存してXの投稿画面を開きます（保存した画像を添付してください）。</p>
+  </div>
+</div>
+<section id="modes" class="section">
+  <h2>カキウゴク＋6つの判定</h2>
+  <p class="section-lead">描く→キャラ誕生。かざす→ラベルが重なってモノの立場が変わる。</p>
+  <div class="cards">
+    <article class="card-main"><span class="num">MAIN</span><h3>カキウゴク（描いて動かす）</h3><p>指で描いた線が体になり、色・模様・名前・動きまで毎回違うキャラが無限に誕生。単体版は <a href="https://kakiugoku.pages.dev/">kakiugoku.pages.dev</a>。</p></article>
+    <article><span class="num">01</span><h3>余命チェッカー</h3><p>映すと残量ラベルが重なる。使用頻度×経年×愛着で「延命の余地」まで判定。</p></article>
+    <article><span class="num">02</span><h3>「お前より偉そうか」マウントAR</h3><p>モノが上から目線の肩書きを追従。偉そう度を数値化。</p></article>
+    <article><span class="num">03</span><h3>冷蔵庫の食べかけ所有権レジストリ</h3><p>「所有権：〇〇」の結界を重ねる。家族セグメントでは全員の画面に同じ所有者。</p></article>
+    <article><span class="num">04</span><h3>公式・偽物認定シールAR</h3><p>「【非公認】100%ただの布」など透かしと鑑定印を重ねる。</p></article>
+    <article><span class="num">05</span><h3>時間帯で言い訳が育つコップAR</h3><p>午前は「まだ起動中」、23時は「明日やる」。時刻で判定が変わる。</p></article>
+    <article><span class="num">06</span><h3>顔の特徴で変わる生活感フィルター</h3><p>「限界社会人フレーム」特化。顔認識なし・映像送信なし。</p></article>
+  </div>
+</section>
+
+
+<aside class="ad-shelf" data-ad-slot="mid" data-ad-program="Audible無料体験" aria-label="広告">
+  <div class="ad-head"><span class="pr">PR</span><h3>無料から始める順番</h3></div>
+  <p>無料の入口から。期間・解約条件は公式ページでご確認ください。</p>
+  <ol class="ad-steps">
+    <li><b>1</b><span>無料体験・無料登録で、自分の生活に合うか試す</span></li>
+    <li><b>2</b><span>資料請求・無料相談で、条件と総額を数字で確かめる</span></li>
+    <li><b>3</b><span>納得してから有料プランへ。合わなければ無料のうちに止める</span></li>
+  </ol>
+  <div class="ad-code"><div class="a8-wrap a8-banner" rel="sponsored nofollow"><a href="https://px.a8.net/svt/ejp?a8mat=4BGLSA+8GQJPU+5G9O+61Z81" rel="sponsored nofollow">
+<img border="0" width="300" height="250" alt="" src="https://www24.a8.net/svt/bgt?aid=260722939271&wid=002&eno=01&mid=s00000027126001&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www19.a8.net/0.gif?a8mat=4BGLSA+8GQJPU+5G9O+61Z81" alt=""></div></div>
+</aside>
+
+<section class="section"><h2>かざせるモノ、全126種。</h2><details class="list-fold"><summary>126種の一覧を見る</summary><p class="section-lead">靴、スニーカー、サンダル、マグカップ、観葉植物、Tシャツ、空き缶、スマホ、充電ケーブル、イヤホン、傘、歯ブラシ、スポンジ、タオル、枕、椅子、自転車、冷蔵庫、洗濯機、エアコン、時計、眼鏡、財布、鞄、本、電池、電球、鍋、フライパン、包丁、まな板、掃除機、ドライヤー、コート、帽子、手袋、靴下、ぬいぐるみ、ギター、キーボード、マウス、モニター、プリンター、扇風機、ストーブ、布団、シーツ、カーテン、ラグ、ソファ、テーブル、棚、デスク、ベッド、部屋、洗濯物の山、玄関、自分の顔、髪、手、コンビニスイーツ、納豆パック、飲みかけのコップ、アイス、ケーキ、チョコレート、おにぎり、弁当、カップ麺、食パン、牛乳パック、ジュース、缶ビール、ヨーグルト、卵パック、豆腐、キムチ、ジャム瓶、はちみつ、調味料、食べかけのおかず、果物、お菓子の袋、ガム、謎の景品、トロフィー、メダル、フィギュア、トレカ、古銭、腕時計、指輪、ネックレス、サングラス、香水、口紅、鍵、段ボール箱、手紙、写真、チケット、パスポート、ビニール傘、ヘルメット、スケボー、カメラ、レンズ、三脚、マイク、スピーカー、テレビ、ゲームコントローラー、ゲーム機、おもちゃ、ノート、ペン、付箋、カレンダー、ToDoリスト、ノートPC、タブレット、充電器、水筒、タンブラー、机のお菓子、机の植物。検索欄で絞り込めます。モードごとに選べるモノが変わり、余命66種・マウント48種・所有権36種・偽物認定38種・言い訳24種・生活感12種を用意しました。</p></details></section>
+<section id="how" class="section alt">
+  <h2>仕組み</h2>
+  <div class="steps">
+    <div><b>1</b><h3>かざす／写す</h3><p>カメラ・写真・デモで遊べる。映像と写真は送信されない。</p></div>
+    <div><b>2</b><h3>ラベルが重なる</h3><p>検出した対象にラベルが吸い付き、モノが変わると文言も切替。</p></div>
+    <div><b>3</b><h3>条件で分岐する</h3><p>使用頻度・経年・愛着で判定文と数値が変わる。</p></div>
+    <div><b>4</b><h3>晒して煽る</h3><p>ラベル焼き込み画像を一発生成してXへ。</p></div>
+  </div>
+  <div class="patent-box">
+    <h3>技術・ライセンスのご相談</h3>
+    <p>「かざす／写す＋カメラ重畳」と持ち主証明の仕組みを、製品・店舗・イベントで使いたい方はご相談ください。</p>
+    <a class="btn primary" href="mailto:s-takebayashi@straid.jp?subject=%E3%82%AB%E3%83%A1%E3%83%A9%E9%87%8D%E7%95%B3%E3%83%BB%E6%8C%81%E3%81%A1%E4%B8%BB%E8%A8%BC%E6%98%8E%E3%81%AE%E6%8A%80%E8%A1%93%E3%83%BB%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9%E7%9B%B8%E8%AB%87">技術・ライセンスを相談する</a>
+  </div>
+</section>
+
+<section class="section">
+  <h2>よくある質問</h2>
+  <details><summary>本当に寿命が分かるのですか？</summary><p>分かりません。余命チェッカーは、選んだ対象と3つの目盛りから判定文を組み立てるお遊びです。買い替えの最終判断は、実物の状態を見てご自身でどうぞ。</p></details>
+  <details><summary>カメラ映像はどこかに送られますか？</summary><p>送られません。映像と選んだ写真はこのページの中だけで表示・解析されます（物体検出モデルの読み込み時にCDNへ接続する場合がありますが、映像・写真そのものは送信されません）。家族セグメントを使う場合だけ、表示名・所有者名・判定ラベルが家族と共有するためにサーバーへ保存されます（映像・写真は保存されません）。</p></details>
+  <details><summary>家族セグメントとは何ですか？</summary><p>複数ユーザーを1つのセグメントとして扱う仕組みです。招待コード（または招待リンク）で家族が参加すると、同じモノ・同じモードでは全員に同じ判定結果が表示されます。所有権もセグメント内で先に登録した人のものとして全員に共有されるので、「そのプリンは誰のものか」に家族全員の画面で決着がつきます。</p></details>
+  <details><summary>カメラが起動しません。</summary><p>ブラウザのカメラ許可を確認してください。許可しなくても、デモ表示と写真選択で全モードを遊べます。生活感フィルターはインカメラ、他は背面カメラを優先します。</p></details>
+  <details><summary>判定の瞬間をXに投稿できますか？</summary><p>できます。判定後にカメラ枠直下の「この瞬間をXに晒す」か、結果欄の「ラベル付き画像でXに投稿」を押してください。ラベルと鑑定印を焼き込んだ画像のプレビューが出ます。スマホでは共有シートでXを選ぶと画像付き投稿になり、PCでは画像を保存してXの投稿画面を開くので、保存した画像を添付してください。画像はあなたの端末で生成され、投稿するかどうかはあなたが決めます。</p></details>
+  <details><summary>所有権登録に法的な効力はありますか？</summary><p>ありません。冷蔵庫の平和を守るための結界であり、法的な所有権証明ではありません。家族の箸を弾く効果も保証しません。</p></details>
+  <details><summary>この仕組みを仕事で使いたいのですが。</summary><p>ページ下部の技術・ライセンス相談から、s-takebayashi@straid.jp へご連絡ください。用途を添えていただけると話が早いです。</p></details>
+</section>
+
+<aside class="ad-shelf" data-ad-slot="summary-end" data-ad-program="最終比較・ニールセン" aria-label="広告">
+  <div class="ad-head"><span class="pr">PR</span><h3>それでも買う人へ、最終比較棚</h3></div>
+  <p>最新価格と条件は公式・販売ページで。紹介料を受け取ることがあります。</p>
+  <div class="a8-wrap a8-text" rel="sponsored nofollow"><span class="a8-label">ニールセンPC調査モニター（PR）</span><a href="https://px.a8.net/svt/ejp?a8mat=4BJ2A0+AGAZD6+3NEK+NTJWY" rel="sponsored nofollow">PC調査モニター募集中！</a>
+<img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=4BJ2A0+AGAZD6+3NEK+NTJWY" alt=""></div>
+  <div class="ad-code"><p class="ad-links"><a href="https://af.moshimo.com/af/c/click?a_id=6030480&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2583%25AF%25E3%2582%25A4%25E3%2583%25A4%25E3%2583%25AC%25E3%2582%25B9%25E3%2582%25A4%25E3%2583%25A4%25E3%2583%259B%25E3%2583%25B3%2F" rel="sponsored nofollow" referrerpolicy="no-referrer-when-downgrade">楽天市場でワイヤレスイヤホンを比較する</a><img src="https://i.moshimo.com/af/i/impression?a_id=6030480&p_id=54&pc_id=54&pl_id=616" width="1" height="1" style="border:none;" alt=""><a href="https://af.moshimo.com/af/c/click?a_id=6030480&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25B3%25E3%2583%25BC%25E3%2583%2589%25E3%2583%25AC%25E3%2582%25B9%25E6%258E%2583%25E9%2599%25A4%25E6%25A9%259F%2F" rel="sponsored nofollow" referrerpolicy="no-referrer-when-downgrade">楽天市場でコードレス掃除機を比較する</a><img src="https://i.moshimo.com/af/i/impression?a_id=6030480&p_id=54&pc_id=54&pl_id=616" width="1" height="1" style="border:none;" alt=""><a href="https://af.moshimo.com/af/c/click?a_id=6030480&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2583%2589%25E3%2583%25A9%25E3%2582%25A4%25E3%2583%25A4%25E3%2583%25BC%2F" rel="sponsored nofollow" referrerpolicy="no-referrer-when-downgrade">楽天市場でドライヤーを比較する</a><img src="https://i.moshimo.com/af/i/impression?a_id=6030480&p_id=54&pc_id=54&pl_id=616" width="1" height="1" style="border:none;" alt=""></p></div>
+  <div class="related"><h4>関連サービス</h4><nav>
+    <a href="https://kakiugoku.pages.dev/">カキウゴク（単体版）</a>
+    <a href="https://yamecha-lab.pages.dev/">やめちゃラボ</a>
+    <a href="https://zubora-tax.pages.dev/">ズボラ税</a>
+    <a href="https://dame-dock.pages.dev/">ダメ人間ドック</a>
+  </nav></div>
+</aside>
+
+<section class="seg-section" aria-label="家族セグメント">
+  <h2>家族で同じ判定を見る</h2>
+  <p class="section-lead">家族で所有権を決めたいときだけ。</p>
+      <div class="seg-box" id="segBox">
+        <div class="seg-head"><b>家族セグメント</b><span id="segState">未参加（ひとり判定）</span></div>
+        <p class="seg-lead"><b>全員が同じ判定</b>を見ます。所有権は先に名乗った人のもの。</p>
+        <div id="segJoin">
+          <div class="seg-row">
+            <label>あなたの名前<input id="segMember" maxlength="16" placeholder="例：お母さん" autocomplete="off"></label>
+            <label>セグメント名<input id="segName" maxlength="24" placeholder="例：わが家" autocomplete="off"></label>
+          </div>
+          <div class="seg-actions">
+            <button class="btn seg-primary" id="segCreateBtn" type="button">家族セグメントを作る</button>
+            <span class="seg-or">または</span>
+            <input id="segCode" maxlength="6" placeholder="招待コード" aria-label="招待コード" autocomplete="off">
+            <button class="btn ghost" id="segJoinBtn" type="button">参加する</button>
+          </div>
+        </div>
+        <div id="segActive" hidden>
+          <div class="seg-code-line">招待コード <strong id="segCodeView"></strong><span id="segMembers"></span></div>
+          <div class="seg-actions">
+            <button class="btn ghost" id="segInviteBtn" type="button">招待リンクをコピー</button>
+            <button class="btn ghost" id="segSyncBtn" type="button">家族の判定を取り込む</button>
+            <button class="btn ghost" id="segLeaveBtn" type="button">抜ける</button>
+          </div>
+          <p class="seg-note" id="segNote">判定の目盛りはセグメント共通に固定されます（全員同じ結果にするため）。</p>
+        </div>
+        <p class="seg-toast" id="segToast" role="status"></p>
+      </div>
+</section>
+</main>
+
+<footer>
+  <nav><a href="/about/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/terms/">利用規約</a><a href="/guide/">使い方ガイド</a><a href="mailto:s-takebayashi@straid.jp">お問い合わせ</a></nav>
+  <p>運営：Straid（屋号）／ s-takebayashi@straid.jp</p>
+  <p class="disclosure">Amazonのアソシエイトとして、カザシテルは適格販売により収入を得ています。当サイトには広告・PR枠を含み、広告リンクから購入・申込があった場合に紹介料を受け取ることがあります。判定結果は広告の有無で変わりません。</p>
+  <p class="patent-line">※このカメラ重畳の仕組みは特許第7416500号／第7503872号の無駄遣いです</p>
+</footer>
+<script src="/life.js?v=20261230c"></script>
+<script src="/kakiugoku.js?v=20261231a"></script>
+<script src="/app.js?v=20261231a"></script>
+<script src="/aff.js" defer></script>
+</body>
+</html>
