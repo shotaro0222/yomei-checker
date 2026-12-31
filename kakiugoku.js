@@ -194,7 +194,7 @@ function makeEvidence(cb){
       x.fillStyle='#fff';x.font='bold 44px sans-serif';
       x.fillText('描いた線から「'+(born?born.name:'命')+'」が生まれて動き出した！',36,H-58);
       x.font='30px sans-serif';x.fillStyle='#f2b705';
-      x.fillText('カザシテル×カキウゴク yomei-checker.pages.dev',36,H-18);
+      x.fillText('カザシテル×カキウゴク kazashiteru.com',36,H-18);
       c.toBlob(function(b){cb(b);},'image/png');
     }
   }
@@ -213,7 +213,7 @@ shareBtn.addEventListener('click',function(){
   if(!born)return;
   makeEvidence(function(blob){
     var file=new File([blob],'kakiugoku.png',{type:'image/png'});
-    var text='指で描いた線から「'+born.title+' '+born.name+'」（'+born.species+'）が生まれて動き出した！ #カザシテル #カキウゴク https://yomei-checker.pages.dev/';
+    var text='指で描いた線から「'+born.title+' '+born.name+'」（'+born.species+'）が生まれて動き出した！ #カザシテル #カキウゴク https://kazashiteru.com/';
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       navigator.share({files:[file],text:text}).catch(function(){});
     }else{

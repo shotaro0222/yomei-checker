@@ -170,7 +170,7 @@ window.__kakiOnBorn=(motif,name,why,f)=>{
  $("#matrix").innerHTML=["命："+name,"線："+f.nStrokes+"本","縦横比："+f.aspect.toFixed(2),"判定理由："+((why&&why.join("、"))||"線の雰囲気")].map(t=>"<span>"+t+"</span>").join("");
  lastResult="指で描いた線が"+name+"になって動き出した！ カザシテルの新メインモード「カキウゴク」で誕生させました。お前の線は何になる？ #カザシテル #カキウゴク";
  lastJudge={mode:"kakiugoku",objName:name,main:name+"が生まれた！",sub:verbs[motif]||"",rank:"判定："+name+"誕生",title:$("#resultTitle").textContent,kicker:"カキウゴク",detect:""};
- $("#shareX").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(lastResult)+"&url="+encodeURIComponent("https://yomei-checker.pages.dev/");
+ $("#shareX").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(lastResult)+"&url="+encodeURIComponent("https://kazashiteru.com/");
  $("#toast").textContent=name+"誕生。この瞬間、晒して煽れます。";
  uiJudged=true;updateMainAction();
 };
@@ -349,7 +349,7 @@ function judge(opts){
   life:"今日のわたし、「"+main+"」でした。映えは諦めました。限界の証拠、ここに晒します。"};
  lastResult=TAUNT[mode]+" #カザシテル";
  lastJudge={mode:mode,objName:objName,main:main,sub:sub,rank:rank,title:title,kicker:m.kicker,detect:liveDetect.label||""};
- $("#shareX").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(lastResult)+"&url="+encodeURIComponent("https://yomei-checker.pages.dev/");
+ $("#shareX").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(lastResult)+"&url="+encodeURIComponent("https://kazashiteru.com/");
  const cb=$("#captureBtn");if(cb)cb.disabled=false;
  updateMainAction();
  stage.classList.remove("judged");void stage.offsetWidth;stage.classList.add("judged");
@@ -372,7 +372,7 @@ $("#scanBtn").onclick=async()=>{
 $("#againBtn").onclick=()=>{if(mode==="kakiugoku"){if(window.Kakiugoku)Kakiugoku.blow();return;}if(stream||stage.classList.contains("has-photo"))$("#scanBtn").click();else{judge();uiJudged=true;updateMainAction();}};
 $("#copyBtn").onclick=async()=>{
  if(!lastResult){$("#toast").textContent="先に判定してください。";return;}
- try{await navigator.clipboard.writeText(lastResult+" https://yomei-checker.pages.dev/");$("#toast").textContent="結果をコピーしました。";}
+ try{await navigator.clipboard.writeText(lastResult+" https://kazashiteru.com/");$("#toast").textContent="結果をコピーしました。";}
  catch(e){$("#toast").textContent=lastResult;}
 };
 /* ピント対策（2026-12-30実機指摘「30〜50cmにするとピントが合わない」）:
@@ -773,7 +773,7 @@ async function makeShot(){
  ctx.fillStyle="#f2eedd";ctx.font="700 27px 'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif";
  ctx.fillText(lastJudge.rank,300,H-36);
  ctx.textAlign="right";ctx.fillStyle="#c8f169";ctx.font="800 25px sans-serif";
- ctx.fillText("yomei-checker.pages.dev",W-36,H-36);
+ ctx.fillText("kazashiteru.com",W-36,H-36);
  return new Promise(res=>cv.toBlob(res,"image/png"));
 }
 async function openShot(){
@@ -797,13 +797,13 @@ function saveShot(){
 async function shareShot(){
  if(!shotBlob)await openShot();
  const file=new File([shotBlob],"kazashiteru.png",{type:"image/png"});
- const text=lastResult+" https://yomei-checker.pages.dev/";
+ const text=lastResult+" https://kazashiteru.com/";
  if(navigator.canShare&&navigator.canShare({files:[file]})){
   try{await navigator.share({files:[file],text:text});closeShot();$("#toast").textContent="共有シートを開きました。Xを選んで晒してください。";return;}
   catch(e){if(e&&e.name==="AbortError")return;}
  }
  saveShot();
- window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(lastResult)+"&url="+encodeURIComponent("https://yomei-checker.pages.dev/"),"_blank","noopener");
+ window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(lastResult)+"&url="+encodeURIComponent("https://kazashiteru.com/"),"_blank","noopener");
  $("#shotHint").textContent="画像を保存してXの投稿画面を開きました。保存した画像（kazashiteru-*.png）を添付して投稿してください。それが証拠写真です。";
 }
 const _cap=$("#captureBtn");if(_cap)_cap.onclick=openShot;
